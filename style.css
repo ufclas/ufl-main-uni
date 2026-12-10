@@ -4,7 +4,7 @@ Theme URI: https://ufl.edu/
 Author: UFL 
 Author URI: https://ufl.edu/
 Description: A University of Florida Branded WordPress Theme.
-Version: 5.2.3.2
+Version: 5.2.4
 Tested up to: 6.1.1
 Requires PHP: 5.6
 License URI: https://ufl.edu
@@ -211,12 +211,12 @@ body.search-has-run.search-open {
     background-color: var(--core-blue);
     border: 2px solid var(--core-blue);
     width: 28px;
-    line-height: 28px;
     text-align: center;
     font-weight: bold;
     font-family: var(--medium-weight-sans), sans-serif;
     font-size: 16px;
-    margin: 2px;
+    margin: 10px;
+    padding: 1px;
 }
 
 .search-modal div.gsc-results .gsc-cursor-box .gsc-cursor-page.gsc-cursor-current-page {
@@ -224,7 +224,17 @@ body.search-has-run.search-open {
     color: var(--core-blue);
     border: 2px solid var(--core-blue);
 }
-
+.search-modal div.gsc-results .gsc-cursor-box .gsc-cursor-page:focus {
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #aaa !important;
+    outline: none;
+}
+.search-modal div.gsc-results .gsc-cursor-box .gsc-cursor-page:hover {
+    border: 2px solid #0021a5;
+    background: #3C5FEC;
+    text-decoration: none;
+		color:white;
+}
 .search-modal div.gs-webResult div.gs-visibleUrl,
 .search-modal div.gs-promotion .gs-visibleUrl,
 .search-modal div.gs-webResult .gs-visibleUrl {
@@ -233,6 +243,11 @@ body.search-has-run.search-open {
 
 .search-modal .gsc-result a.gs-title:focus {
     outline-style: auto !important;
+}
+
+.search-modal .gs-webResult div.gs-visibleUrl {
+	color: #343741 !important;
+	font-weight: bold;
 }
 
 .search-modal .gs-title {
@@ -1027,7 +1042,8 @@ input[type="file"],
     padding-top: 2px;
     box-shadow: none;
 }
-
+#main .gform_wrapper button[type="submit"],
+#main-content.form-ufl button[type="submit"],
 #main .gform_wrapper input[type="submit"],
 #main-content.form-ufl input[type="submit"] {
     background-repeat: no-repeat;
@@ -1035,7 +1051,8 @@ input[type="file"],
     background-position: calc(100%) 0px, calc(100% - 0px) 0px, 0px calc(100% - 0px), 0px 0px;
     background-image: linear-gradient(0deg, #FA4616, #FA4616), linear-gradient(0deg, #FA4616, #FA4616), linear-gradient(0deg, #FA4616, #FA4616), linear-gradient(0deg, #FA4616, #FA4616);
 }
-
+#main .gform_wrapper button[type="submit"]:hover,
+#main-content.form-ufl button[type="submit"]:hover,
 #main .gform_wrapper input[type="submit"]:hover,
 #main-content.form-ufl input[type="submit"]:hover {
     background-size: calc(100% - 0px) 1px, 0px calc(100% - 0px);
@@ -1159,14 +1176,16 @@ a.selected {
 #content #main-content.form-ufl .gform_wrapper .bootstrap-select ul li {
     padding-left: 0px;
 }
-
+#main .gform_wrapper button[type="submit"],
+#main-content.form-ufl button[type="submit"],
 #main .gform_wrapper input[type="submit"],
 #main-content.form-ufl input[type="submit"] {
     touch-action: manipulation;
     transition: all 0.2s ease-in-out;
     text-decoration: none;
 }
-
+#main .gform_wrapper button[type="submit"],
+#main-content.form-ufl button[type="submit"],
 #main .gform_wrapper input[type="submit"],
 #main-content.form-ufl input[type="submit"] {
     border-left-width: 1px;
@@ -1190,7 +1209,8 @@ a.selected {
 }
 
 @media (max-width: 767px) {
-
+    #main .gform_wrapper button[type="submit"],
+    #main-content.form-ufl button[type="submit"],
     #main .gform_wrapper input[type="submit"],
     #main-content.form-ufl input[type="submit"] {
         font-size: 20px;
@@ -1200,6 +1220,10 @@ a.selected {
     }
 }
 
+#main .gform_wrapper button[type="submit"]:hover::before,
+#main-content.form-ufl button[type="submit"]:hover::before,
+#main .gform_wrapper button[type="submit"]:focus::before,
+#main-content.form-ufl button[type="submit"]:focus::before,
 #main .gform_wrapper input[type="submit"]:hover::before,
 #main-content.form-ufl input[type="submit"]:hover::before,
 #main .gform_wrapper input[type="submit"]:focus::before,
@@ -1207,24 +1231,34 @@ a.selected {
     width: 100%;
 }
 
+#main .gform_wrapper button[type="submit"]:hover::after,
+#main-content.form-ufl button[type="submit"]:hover::after,
+#main .gform_wrapper button[type="submit"]:focus::after,
+#main-content.form-ufl button[type="submit"]:focus::after,
 #main .gform_wrapper input[type="submit"]:hover::after,
 #main-content.form-ufl input[type="submit"]:hover::after,
 #main .gform_wrapper input[type="submit"]:focus::after,
 #main-content.form-ufl input[type="submit"]:focus::after {
     width: 100%;
 }
-
+#main .gform_wrapper button[type="submit"],
+#main-content.form-ufl button[type="submit"],
 #main .gform_wrapper input[type="submit"],
 #main-content.form-ufl input[type="submit"] {
     border-color: #fa4616;
 }
 
+#main .gform_wrapper button[type="submit"],
+#main-content.form-ufl button[type="submit"],
 #main .gform_wrapper input[type="submit"],
 #main-content.form-ufl input[type="submit"] {
     color: #343741;
     background-color: #ffffff;
 }
-
+#main .gform_wrapper button[type="submit"]:hover,
+#main-content.form-ufl button[type="submit"]:hover,
+#main .gform_wrapper button[type="submit"]:focus,
+#main-content.form-ufl button[type="submit"]:focus,
 #main .gform_wrapper input[type="submit"]:hover,
 #main-content.form-ufl input[type="submit"]:hover,
 #main .gform_wrapper input[type="submit"]:focus,
@@ -1966,4 +2000,58 @@ div.page-404 section.title-block {
   max-height: 300px; /* Adjust height as needed */
   overflow-y: auto;
   overflow-x: hidden;
+}
+
+/* Search focus indicator */
+.gsc-input table {
+    border-bottom: 3px solid #fa4616;
+}
+.search-modal form.gsc-search-box.gsc-search-box-tools{
+    padding: 15px;
+    border-radius: 15px;
+	border: 3px solid white;
+}
+form.gsc-search-box.gsc-search-box-tools:focus-within {
+    border: 3px solid #c7c7c7 !important; 
+}
+
+/* Sort By dropdown */
+.gsc-option-menu-container .gsc-orderby-label,
+.gsc-option-menu-container .gsc-option,
+div.gsc-result-info {
+    color: var(--cool-gray-11);
+}
+.gsc-option-menu-container {
+    padding:10px;
+}
+.gsc-option-menu-container:focus-visible {
+    outline: 2px solid #005fcc !important; 
+    outline: -webkit-focus-ring-color auto 1px !important;
+}
+.gsc-option-menu-item:focus-visible {
+    outline: 2px solid #005fcc !important;
+    outline: -webkit-focus-ring-color auto 1px !important;  
+}
+ul#sortByListbox {
+    position: absolute;
+    z-index: 1;
+    box-shadow:0 2px 6px 0 rgba(60, 64, 67, 0.16);
+}
+
+button#sortByBtn {
+    background-color: unset;
+    border:none;
+    display: flex;
+    font-family: "IBM Plex regular",sans-serif;
+    padding:10px;
+}
+
+#sortByListbox li {
+    font-size: 14px;
+    font-family: "IBM Plex regular",sans-serif;
+    padding:10px;
+    margin-right: 20px;
+    margin-bottom: 0;
+    line-height: 20px;
+    cursor:pointer;
 }
