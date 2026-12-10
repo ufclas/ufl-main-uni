@@ -837,6 +837,13 @@ jQuery(document).ready(function ($) {
         var currentPage = jQuery('#section-nav-ul .current-page');
         jQuery(this).toggleClass('menu-enabled');
         jQuery(this).parent().toggleClass('menu-active');
+        var currentAriaStatus = jQuery(this).attr('aria-expanded');
+        if (currentAriaStatus == "true"){
+            jQuery(this).attr('aria-expanded', 'false');
+        }
+        else {
+            jQuery(this).attr('aria-expanded', 'true');
+        }
         jQuery('#section-nav-ul a').first().focus();
         if (jQuery(".section-menu-btn").hasClass("menu-enabled")) {
             jQuery('#section-nav-ul').find('.toggleExpanded').removeClass('toggleExpanded');
@@ -859,6 +866,7 @@ jQuery(document).ready(function ($) {
         jQuery(activeDd).removeClass('show toggleExpanded');
         jQuery(activeDt).removeClass('show dropdown-active');
         jQuery(activeDd).parent().siblings().toggleClass('menu-out');
+        jQuery(activeDt).attr('aria-expanded', 'false');
 
         var currentPage = jQuery('#section-nav-ul .current-page');
         if (jQuery(currentPage).hasClass("menu-out")) {
@@ -1210,6 +1218,15 @@ function displaySearchModal(){
       });
   }
   
+  function updateSearchResultsAttribute(resultsDiv){
+    resultsDiv.setAttribute('aria-live', 'polite');
+    setTimeout(function(){
+        var saveText = resultsDiv.innerHTML;
+        resultsDiv.innerHTML = saveText;
+    }, 500);
+
+  }
+
   function pollTillReplaceBoldTags(i){
       i++;
       var boldTags = document.querySelectorAll('b');
@@ -1225,22 +1242,44 @@ function displaySearchModal(){
           }
       }, 50);
   }
-  
+
+  function pollTillSearchResults(i){
+      i++;
+      var resultsDiv = document.getElementById('resInfo-0');
+      setTimeout(function(){
+          if(i < 100){
+              if(!resultsDiv){
+                  pollTillSearchResults(i);
+              }
+              else{
+                  if (!resultsDiv.getAttribute('aria-live')){
+                    updateSearchResultsAttribute(resultsDiv);
+                  }
+              }
+          }
+      }, 50);
+  }
+
   function callPollTillReplaceBoldTags(e){
       pollTillReplaceBoldTags(0);
   }
+
+  function callPollTillSearchResults(){
+      pollTillSearchResults(0);
+  }
   
-  function addPollTillReplaceBoldTagsToPopup(){
+  function addPollToPopup(){
       searchButton = document.querySelectorAll('.gsc-search-button .gsc-search-button-v2')[0];
       searchButton.addEventListener('click', callPollTillReplaceBoldTags());
       searchForm = document.querySelectorAll('form.gsc-search-box')[0];
       searchForm.addEventListener("keyup", function onPress(e) {
           callPollTillReplaceBoldTags(e);
+          callPollTillSearchResults();
       });
   }
   
   window.addEventListener('load', function() {
-      addPollTillReplaceBoldTagsToPopup();
+      addPollToPopup();
   });
 
   /* Make main navigation dropdowns narrower if they have fewer elements */
@@ -1361,3 +1400,108 @@ document.addEventListener('keyup', function (e) {
         e.preventDefault();
     }
 });
+
+function makeSortByAccessible() {
+  // Locate the container that holds the current menu
+  const orig = document.querySelector('.gsc-orderby-container');
+  if (!orig) return; // nothing to do
+
+  /* ── Build the new button / listbox ── */
+  const btn = document.createElement('button');
+  btn.id = 'sortByBtn';
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-controls', 'sortByListbox');
+  btn.className = 'gsc-orderby-button';
+  btn.innerHTML = 'Sort by <span aria-hidden="true">▾</span>';
+
+  const listbox = document.createElement('ul');
+  listbox.id = 'sortByListbox';
+  listbox.setAttribute('role', 'listbox');
+  listbox.setAttribute('aria-labelledby', 'sortByBtn');
+  listbox.setAttribute('tabindex', '-1');
+  listbox.hidden = true; // hidden until the button is activated
+  listbox.className = 'gsc-listbox';
+
+  // Add the two options from the original markup
+  const opts = ['Relevance', 'Date'];
+  opts.forEach((txt, i) => {
+    const li = document.createElement('li');
+    li.setAttribute('role', 'option');
+    li.tabIndex = 0;
+    li.textContent = txt;
+    if (i === 0) li.setAttribute('aria-selected', 'true'); // default
+
+    li.addEventListener('click', () => {
+        selectOption(li);              // highlight, update button
+        closeList();                   // collapse the list
+    });
+
+    li.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectOption(li);              // highlight, update button
+            closeList();                   // collapse the list
+        }
+    });
+
+    listbox.appendChild(li);
+  });
+
+  /* ── Replace the old structure with the new one  ── */
+
+  orig.style.display = 'none';
+  const target = document.querySelector('.gsc-result-info-container');
+  target.after(btn, listbox);
+
+  /* ── 4. Helper functions for interaction ── */
+  const openList = () => {
+    btn.setAttribute('aria-expanded', 'true');
+    listbox.hidden = false;
+    listbox.focus();
+    listbox.querySelector('[role="option"]').focus();
+  };
+  const closeList = () => {
+    btn.setAttribute('aria-expanded', 'false');
+    listbox.hidden = true;
+    btn.focus();
+  };
+  const selectOption = (el) => {
+    listbox.querySelectorAll('[role="option"]').forEach(o =>
+      o.setAttribute('aria-selected', 'false')
+    );
+    el.setAttribute('aria-selected', 'true');
+    btn.textContent = 'Sort by ' + el.textContent; // update button label
+
+    if (el.textContent == 'Date') {
+        jQuery('.gsc-option-menu-item')[1].click();
+    } else if (el.textContent == 'Relevance') {
+        jQuery('.gsc-option-menu-item')[0].click();    
+    }
+    btn.textContent = btn.textContent + "▾";
+  };
+
+  /* ── Event listeners  ── */
+
+  btn.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      btn.getAttribute('aria-expanded') === 'true' ? closeList() : openList();
+    }
+  });
+
+  btn.addEventListener('click', e => {
+      e.preventDefault();
+      btn.getAttribute('aria-expanded') === 'true' ? closeList() : openList();
+  });
+}
+
+const observer = new MutationObserver((mutations, obs) => {
+  const results = document.querySelector('.gsc-option-menu-container');
+  if (results && results.childElementCount > 0) {
+    makeSortByAccessible();
+    obs.disconnect();
+  }
+});
+
+observer.observe(document.body, { childList: true, subtree: true });
